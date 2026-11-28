@@ -50,8 +50,9 @@ script = ExtResource("7_6nfmm")
 initial_child = NodePath("Grounded")
 metadata/_custom_type_script = "uid://cjob6v1uxm2r1"
 
-[node name="Grounded" type="Node" parent="MovementStateMachine/Locomotion"]
+[node name="Grounded" type="Node" parent="MovementStateMachine/Locomotion" node_paths=PackedStringArray("initial_child")]
 script = ExtResource("9_07fb0")
+initial_child = NodePath("Idle")
 metadata/_custom_type_script = "uid://cjob6v1uxm2r1"
 
 [node name="Idle" type="Node" parent="MovementStateMachine/Locomotion/Grounded"]

@@ -44,6 +44,10 @@ func  initialize(p_context: HsmContext) -> void:
 		push_error("HSM: A raiz deve ser filha da máquina.")
 		return
 
+	if not _validate_state_tree():
+		push_error("HSM: Estrutura de estados inválida.")
+		return
+
 	var initial_path := _build_target_path(root_state)
 
 	if initial_path.is_empty():
@@ -371,3 +375,56 @@ func _evaluate_automatic_transitions() -> void:
 
 	# processa eventos enviados durante os Enter/Exit/Effect
 	_drain_events()
+
+
+
+func _validate_state_tree() -> bool:
+	var pending: Array[HsmState] = []
+	pending.append(root_state)
+
+	while not pending.is_empty():
+		var state: HsmState = pending.pop_back()
+
+		var has_substates: bool = false
+		var initial_is_direct_child: bool = false
+
+		# analisa somente filhos que representam estados.
+		for child in state.get_children():
+			if not child is HsmState:
+				continue
+			
+			var child_state : HsmState = child
+			
+			has_substates = true
+			pending.append(child_state)
+
+			if child_state == state.initial_child:
+				initial_is_direct_child = true
+
+		# estados compostos precisam de um filho inicial.
+		if has_substates:
+			if not is_instance_valid(state.initial_child):
+				push_error(
+					"HSM: Estado composto '%s' sem initial_child válido."
+					% state.name
+				)
+				return false
+
+			if not initial_is_direct_child:
+				push_error(
+					"HSM: initial_child de '%s' "
+					+ "não pertence diretamente ao estado."
+					% state.name
+				)
+				return false
+
+		# estados folha não devem configurar initial_child
+		elif state.initial_child != null:
+			push_error(
+				"HSM: Estado folha '%s' possui initial child."
+				% state.name
+			)
+			return false
+
+	return true
+		
